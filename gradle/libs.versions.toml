@@ -1,8 +1,10 @@
 [versions]
-timeshape = "2026b.29"
+locationbutton = "1.0.0-alpha01"
+locationbuttonCompose = "1.0.0-alpha01"
+locationbuttonTesting = "1.0.0-alpha01"
 androidsvg = "1.4"
 fragment = "1.9.1"
-jsonSkema = "0.32.0"
+jsonSkema = "0.33.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
@@ -11,9 +13,9 @@ logbackAndroid = "3.0.0"
 mapsforgeCore = "0.26.1"
 material = "1.14.0"
 constraintlayout = "2.2.2"
-lifecycleLivedataKtx = "2.11.0"
-lifecycleViewmodelKtx = "2.11.0"
-mockitoCore = "5.24.0"
+lifecycleLivedataKtx = "2.11.1"
+lifecycleViewmodelKtx = "2.11.1"
+mockitoCore = "5.25.0"
 navigationFragment = "2.10.2"
 navigationUi = "2.10.2"
 gson = "2.15.0"
@@ -33,11 +35,14 @@ slf4jApi = "2.0.20"
 workRuntime = "2.12.0"
 recyclerview = "1.4.0"
 legacySupportV4 = "1.0.0"
-zstdJni = "1.5.7-28"
+zstdJni = "1.6.0-1"
 
 [libraries]
 androidsvg = { module = "com.caverock:androidsvg", version.ref = "androidsvg" }
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+androidx-locationbutton-testing = { module = "androidx.core.locationbutton:locationbutton-testing", version.ref = "locationbuttonTesting" }
+androidx-locationbutton-compose = { module = "androidx.core.locationbutton:locationbutton-compose", version.ref = "locationbuttonCompose" }
+androidx-locationbutton = { module = "androidx.core.locationbutton:locationbutton", version.ref = "locationbutton" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationFragment" }
 androidx-navigation-safe-args-gradle-plugin = { module = "androidx.navigation:navigation-safe-args-gradle-plugin", version.ref = "navigationFragment" }
 androidx-navigation-testing = { module = "androidx.navigation:navigation-testing", version.ref = "navigationFragment" }

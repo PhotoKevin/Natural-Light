@@ -11,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
@@ -395,6 +394,7 @@ public class MainActivity extends AppCompatActivity
       }
    }
 
+   @SuppressWarnings ("unused")
    private void downloadTimeShapeData (DialogInterface dialogInterface, int i)
    {
       Settings.allowMobileDataUsage (true);

@@ -4,7 +4,7 @@
 Natural Light is an Android application to show where the sun will be on any given date/time/location so you can plan your shoot.
 
 ## Why this application
-There are other apps that do pretty much what this one does. Why pick it? The base reasons are privacy and cost. I wrote the application strictly for my own use. As such, it collects zero information, and it costs zero dollars. My privacy thoughts extend to using Open Street Maps instead of Google Maps. 
+There are other apps that do pretty much what this one does. Why pick it? The base reasons are privacy and cost. I wrote the application strictly for my own use. As such, it collects zero information, and it costs zero dollars. My privacy thoughts extend to using OpenStreetMap instead of Google Maps. 
 
 ## Typical use case
 
@@ -16,11 +16,11 @@ If you want details, hop over to the Details screen to get the exact elevation a
 
 ## Issues
 
-My decision to avoid Google maps due to my distrust of their privacy polices led me to Roman Iakovlev's TimeShape library. This works entirely offline but has a substantial initialization cost of more than 10 seconds on my phone. In computer time that's an eternity. The application is usable during that time, but works in UTC. Once initialization has completed, the display automatically updates to local time. 
+My decision to avoid Google Maps due to my distrust of their privacy polices led me to Roman Iakovlev's TimeShape library. This works entirely offline but has a substantial initialization cost of more than 10 seconds on my phone. In computer time that's an eternity. The application is usable during that time, but works in UTC. Once initialization has completed, the display automatically updates to local time. 
 
 ## Credits
 
-As mentioned earlier, the maps come from the amazing [Open Street Map](https://www.openstreetmap.org) project.
+As mentioned earlier, the maps come from the amazing [OpenStreetMap](https://www.openstreetmap.org) project.
 
 Timezone data is from Roman Iakovlev's [TimeShape](https://github.com/RomanIakovlev/timeshape) library.
 

@@ -21,10 +21,12 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.locationbutton.LocationButton;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -42,8 +44,10 @@ import com.blackholeofphotography.naturallight.MainActivity;
 import com.blackholeofphotography.naturallight.R;
 import com.blackholeofphotography.naturallight.Settings;
 import com.blackholeofphotography.naturallight.databinding.MapFragmentBinding;
+import com.google.android.gms.location.CurrentLocationRequest;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 
 import org.mapsforge.core.graphics.Bitmap;
@@ -52,14 +56,16 @@ import org.mapsforge.core.model.Point;
 import org.mapsforge.map.android.graphics.AndroidBitmap;
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory;
 import org.mapsforge.map.android.util.AndroidUtil;
+import org.mapsforge.map.android.view.MapView;
 import org.mapsforge.map.layer.Layer;
 import org.mapsforge.map.layer.cache.TileCache;
 import org.mapsforge.map.layer.download.TileDownloadLayer;
 import org.mapsforge.map.layer.download.tilesource.OpenStreetMapMapnik;
 import org.mapsforge.map.layer.overlay.Marker;
-import org.mapsforge.map.android.view.MapView;
 import org.slf4j.LoggerFactory;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -114,6 +120,14 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
       mProgressBar.setIndeterminate (true);
       binding.addLocation.setOnClickListener (this::onClick);
       binding.jumpToLocation.setOnClickListener (this::toCurrentLocation);
+      LocationButton ll = binding.jumpToLocation;
+
+      // IntelliJ is complaining about this
+      //    ll.setOnPermissionResultListener (this::onPermissionResult);
+      // So we make a Kotlin wrapper.
+      LocationButtonHelper.Companion.setOnPermission (ll, this::onPermissionResult);
+      //ll.setMinimumWidth (binding.addLocation.getWidth ());
+      logger.info ("Width {}",      binding.addLocation.getWidth ());
 
       if (!Settings.showDebugData ())
       {
@@ -140,7 +154,6 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
          moveTo (currentLocation);
       else
       {
-       //  setCenter (DisplayStatus.getGeoPoint ());
          setZoom (Settings.getZoomLevel ());
          setCenter (Settings.getMapCenter ());
       }
@@ -244,7 +257,52 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
       mMapView.setZoomLevelMax (tileSource.getZoomLevelMax ());
    }
 
+   @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
+   private void onPermissionResult (boolean isGranted)
+   {
+      if (isGranted)
+         getLastLocation ();
+      else
+         logger.info ("Location permission denied.");
+   }
 
+   @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
+   private void getLastLocation ()
+   {
+      fusedLocationClient.getLastLocation ()
+            .addOnSuccessListener (this::moveTo);
+   }
+
+   Instant lastLocationRequestTime = Instant.MIN;
+   final Duration interval = Duration.ofSeconds (60);
+   private void getCurrentLocation ()
+   {
+      logger.debug ("requestCurrentLocation");
+      // Do not beat on the provider.
+      Instant now = Instant.now ();
+      if (now.minus (interval).isAfter (lastLocationRequestTime))
+      {
+         lastLocationRequestTime = now;
+         if (ActivityCompat.checkSelfPermission (MainActivity.getContext (), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
+               ActivityCompat.checkSelfPermission (MainActivity.getContext (), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+         {
+
+            final CurrentLocationRequest request = new CurrentLocationRequest.Builder ()
+                  .setMaxUpdateAgeMillis (60 * 1000).build ();
+
+            fusedLocationClient.getCurrentLocation (request, null)
+                  .addOnSuccessListener (this::moveTo)
+                  .addOnFailureListener (new OnFailureListener ()
+                  {
+                     @Override
+                     public void onFailure (@NonNull Exception e)
+                     {
+                        logger.error ("Can't get location: ", e);
+                     }
+                  });
+         }
+      }
+   }
 
    private void moveTo (Location location)
    {
@@ -266,20 +324,24 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
       DisplayStatus.calculatePositionsAsync ();
    }
 
-
-
    void moveTo (android.location.Location location)
    {
-      logger.debug ("moveToX: {}, {}", location.getLatitude (), location.getLongitude ());
-      LatLong point = new LatLong (location.getLatitude (), location.getLongitude ());
-      DisplayStatus.setGeoPoint (point);
-      DisplayStatus.setZoomLevel (Settings.getDefaultZoomLevel ());
-      //mMapView.removeMapListener (null);
+      logger.debug ("moveTo (android)");
+      if (location == null)
+         getCurrentLocation ();
+      else
+      {
+         logger.debug ("moveToX: {}, {}", location.getLatitude (), location.getLongitude ());
+         LatLong point = new LatLong (location.getLatitude (), location.getLongitude ());
 
-      setCenter (point);
-      setZoom (Settings.getDefaultZoomLevel ());
+         DisplayStatus.setGeoPoint (point);
+         DisplayStatus.setZoomLevel (Settings.getDefaultZoomLevel ());
 
-      DisplayStatus.calculatePositionsAsync ();
+         setCenter (point);
+         setZoom (Settings.getDefaultZoomLevel ());
+
+         DisplayStatus.calculatePositionsAsync ();
+      }
    }
 
 
@@ -452,11 +514,11 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
 
    public void toCurrentLocation (View ignored)
    {
-
-      if (ActivityCompat.checkSelfPermission (MainActivity.getContext (), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+      logger.info ("toCurrentLocation");
+      if ( //ActivityCompat.checkSelfPermission (MainActivity.getContext (), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ActivityCompat.checkSelfPermission (MainActivity.getContext (), Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
       {
-         requestPermissionLauncher.launch (Manifest.permission.ACCESS_FINE_LOCATION);
+         requestPermissionLauncher.launch (Manifest.permission.ACCESS_COARSE_LOCATION);
          return;
       }
 
@@ -469,8 +531,15 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
                   if (location != null)
                      moveTo (location);
                }
+            })
+            .addOnFailureListener (new OnFailureListener ()
+            {
+               @Override
+               public void onFailure (@NonNull Exception e)
+               {
+                  logger.error ("No location: ", e);
+               }
             });
-
    }
 
    @Override
@@ -523,6 +592,7 @@ public class MapDisplayFragment extends Fragment implements DisplayStatusListene
 
       mMapView.getModel ().mapViewPosition.setZoom (zoom);
    }
+
 
    private class FavoriteMarker extends Marker
    {

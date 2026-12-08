@@ -28,19 +28,6 @@
         app:layout_constraintBottom_toBottomOf="@id/map"
          />
 
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/jumpToLocation"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toStartOf="@id/fab_right"
-        android:layout_marginBottom="16dp"
-        android:clickable="true"
-        android:contentDescription="@string/jump_to_current_location"
-        android:src="@drawable/my_location_48px"
-        app:layout_constraintBottom_toTopOf="@+id/addLocation"
-         />
-
     <org.mapsforge.map.android.view.MapView
         android:id="@+id/map"
         android:layout_width="wrap_content"
@@ -50,6 +37,20 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="1.0">
     </org.mapsforge.map.android.view.MapView>
+
+    <androidx.core.locationbutton.LocationButton
+        android:id="@+id/jumpToLocation"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        app:strokeColor="@color/secondaryTextColor"
+        app:backgroundColor="@color/secondaryColor"
+        app:cornerRadius="28dp"
+        app:layout_constraintEnd_toStartOf="@id/fab_right"
+        app:layout_constraintBottom_toTopOf="@+id/addLocation"
+        app:locationButtonTextType="none"
+        app:layout_constraintEnd_toEndOf="@id/addLocation"
+        app:layout_constraintStart_toStartOf="@id/addLocation"
+        android:textColor="@color/secondaryTextColor" />
 
     <ImageView
         android:id="@+id/compass"
@@ -69,7 +70,6 @@
         app:layout_constraintBottom_toBottomOf="@id/map"
         app:layout_constraintStart_toStartOf="@id/map"
         app:layout_constraintTop_toTopOf="@id/map"
-        android:contentDescription=""
         app:layout_constraintVertical_bias="1.0"
         tools:ignore="ContentDescription">
     </ImageView>
@@ -81,12 +81,10 @@
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.5" />
 
-
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guidelineFirst"
         android:layout_width="wrap_content"
-        android:layout_height="0dp"
-
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintGuide_end="72dp" />
@@ -231,8 +229,8 @@
         android:id="@+id/buttonSetDateTime"
         android:layout_width="48dp"
         android:layout_height="48dp"
-
         android:contentDescription="@string/date_time_selector"
+
         android:src="@android:drawable/ic_lock_idle_alarm"
         android:textColor="@color/primaryTextColor"
         app:layout_constraintBottom_toBottomOf="@id/guidelineZeroth"
@@ -246,14 +244,13 @@
         android:layout_height="48dp"
         android:layout_marginEnd="8dp"
         android:layout_weight="1"
-        android:textColor="@color/primaryTextColor"
-        android:gravity="center"
+        android:gravity="center_vertical"
         android:textAlignment="center"
-
+        android:textColor="@color/primaryTextColor"
         app:layout_constraintBottom_toTopOf="@+id/guidelineFirst"
-
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/guidelineSecond"
+        tools:ignore="RtlCompat"
         tools:text="Set:\n19:20" />
 
     <TextView

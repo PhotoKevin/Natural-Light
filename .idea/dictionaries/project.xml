@@ -2,6 +2,8 @@
   <dictionary name="project">
     <words>
       <w>TIMESHAPE</w>
+      <w>deltaT</w>
+      <w>hPrime</w>
       <w>importexport</w>
     </words>
   </dictionary>

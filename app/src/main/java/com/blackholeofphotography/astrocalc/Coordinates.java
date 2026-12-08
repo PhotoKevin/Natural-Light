@@ -14,6 +14,7 @@ public class Coordinates
    /// <param name="jd">Julian date</param>
    /// <param name="topora">Topocentric Right Ascension</param>
    /// <param name="topodec">Topocentric Declination</param>
+   @SuppressWarnings("GrazieInspection")
    public static TopocentricPosition geocentric2Topocentric (GeocentricPosition geocentricPosition, double radius, double latitude, double longitude, double altitude, double jd)
    {
       // Meeus Ch 11 p 82. MPA 3.11.1, 3.11.2, 3.11.3

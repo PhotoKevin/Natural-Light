@@ -3,6 +3,7 @@ plugins {
     id("com.android.application")
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
     id("androidx.navigation.safeargs")
+//    id("org.jetbrains.kotlin.android")
 }
 
 android {
@@ -13,8 +14,8 @@ android {
         applicationId = "com.blackholeofphotography.naturallight"
         minSdk = 28
         targetSdk = 37
-        versionCode = 24
-        versionName = "1.24"
+        versionCode = 25
+        versionName = "1.25"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -53,7 +54,9 @@ android {
             excludes += "data.tar.zstd"
         }
     }
-    compileSdkMinor = 0
+    compileSdkMinor = 1
+
+
 }
 dependencies {
     implementation(libs.appcompat)
@@ -92,6 +95,11 @@ dependencies {
     implementation(libs.logback.android)
     implementation (libs.json.skema)
     implementation(libs.material)
+
+    implementation(libs.androidx.locationbutton)
+    implementation(libs.androidx.locationbutton.compose)
+    implementation(libs.androidx.locationbutton.testing)
+
 
     // Testing Navigation
     androidTestImplementation(libs.androidx.navigation.testing)
